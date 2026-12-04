@@ -33,3 +33,13 @@
 * **Visible Before → After:**
   * *Before (v1):* Projectiles simply disappeared on contact with floating text.
   * *After (v2):* Hits trigger a punchy screen shake, colorful impact sparks, and `CRIT +40 DMG!` popups for critical center hits.
+
+---
+
+## Iteration Cycle 4: Mobile Portrait & Landscape Layout Fix
+* **Tester & Observation:** Tester 1 tested the deployed GitHub Pages link on an iPhone and found that the floating bottom control bar overlapped and got clipped in landscape mode, forcing constant screen rotation between aiming and tapping the throw button.
+* **Single Problem Targeted:** Mobile viewport clipping and awkward portrait-to-landscape orientation switching.
+* **Fix Implemented:** Moved `#tacticalBar` out of the canvas overlay into a docked flex container (`#appWrapper`) below the canvas with `100dvh` responsive sizing and enabled full-canvas touch drag aiming, keeping all controls visible in both portrait and landscape orientations.
+* **Visible Before → After:**
+  * *Before:* Control buttons were pinned inside the canvas frame and clipped on mobile screens, requiring device rotation mid-turn.
+  * *After:* Game canvas and step/throw buttons stack cleanly on one screen with zero rotation needed on phones.
