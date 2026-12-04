@@ -1,0 +1,7 @@
+# Project Reflection: Backyard Toss
+
+Designing and building *Backyard Toss: Tactical Duel* taught me how structured planning transforms an AI coding tool from a simple code generator into an iterative development partner. Before writing any code, I defined the core concept, original characters—a notched-ear tuxedo cat and a neighborhood dog—and a three-turn hidden-movement rule set inside `GDD.md`, then broke the implementation into ten testable milestones in `AGENT_TASKS.md`.
+
+When I prompted Gemini to generate `index_v1.html` in a single shot, the AI successfully delivered a working HTML5 Canvas game loop with state transitions, procedural vector graphics, and Web Audio sound effects without external assets. However, playtesting with a peer revealed key usability gaps that AI alone would not have caught: the straight aiming line made judging gravity over the central bush frustrating, solo play lacked a local two-player option for the secret step mechanic, and hits felt visually flat.
+
+Across three focused iteration cycles in `PLAYTEST_LOG.md`, I guided the AI to replace the straight pointer with a physics-based dotted trajectory arc, add a 2P Pass-and-Play mode with explicit reveal callouts, and implement screen shake and particle bursts on impact. Throughout the project, I maintained full creative ownership—defining the rules, visual identity, tuning numbers, and playtest fixes—while transparently crediting Gemini for generating the underlying JavaScript, Canvas rendering, and audio synthesis code.
