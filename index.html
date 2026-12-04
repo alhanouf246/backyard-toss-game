@@ -9,19 +9,30 @@
   body {
     background: #0f172a;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100dvh;
+    padding: 8px;
     overflow: hidden;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #appWrapper {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
   }
   #gameContainer {
     position: relative;
     width: 100%;
-    max-width: 960px;
+    max-height: 72dvh;
     aspect-ratio: 16 / 9;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-    border-radius: 14px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+    border-radius: 12px;
     overflow: hidden;
     background: #7dd3fc;
   }
@@ -32,9 +43,9 @@
     touch-action: none;
   }
   .overlay {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.88);
+    background: rgba(15, 23, 42, 0.92);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -42,116 +53,119 @@
     color: #fff;
     text-align: center;
     padding: 20px;
-    z-index: 10;
+    z-index: 20;
   }
   .hidden { display: none !important; }
-  h1 { font-size: clamp(1.8rem, 4.5vw, 3.1rem); color: #fbbf24; text-shadow: 3px 3px 0 #000; margin-bottom: 10px; }
-  p { font-size: clamp(0.9rem, 1.8vw, 1.12rem); max-width: 640px; line-height: 1.5; margin-bottom: 18px; color: #e2e8f0; }
-  .btn-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  h1 { font-size: clamp(1.5rem, 4.5vw, 3rem); color: #fbbf24; text-shadow: 3px 3px 0 #000; margin-bottom: 10px; }
+  p { font-size: clamp(0.88rem, 2.2vw, 1.1rem); max-width: 620px; line-height: 1.5; margin-bottom: 16px; color: #e2e8f0; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   button {
     background: #f59e0b;
     color: #0f172a;
-    border: 3px solid #000;
-    padding: 10px 22px;
-    font-size: 1rem;
+    border: 2px solid #000;
+    padding: 9px 18px;
+    font-size: 0.95rem;
     font-weight: 800;
     border-radius: 10px;
     cursor: pointer;
-    box-shadow: 0 4px 0 #000;
+    box-shadow: 0 3px 0 #000;
     transition: transform 0.1s, background 0.15s;
   }
-  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
   button.secondary { background: #38bdf8; }
   button.p2-btn { background: #a855f7; color: #fff; }
-  button.action-btn { background: #22c55e; color: #052e16; font-size: 1.05rem; }
-  button.step-btn { background: #e2e8f0; padding: 8px 14px; font-size: 0.9rem; }
+  button.action-btn { background: #22c55e; color: #052e16; }
+  button.step-btn { background: #e2e8f0; padding: 7px 12px; font-size: 0.85rem; }
   button.step-btn.active { background: #fbbf24; }
+
+  /* Responsive Docked Control Bar (Works in both Portrait & Landscape!) */
   #tacticalBar {
-    position: absolute;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.92);
-    border: 2px solid #64748b;
-    padding: 8px 14px;
+    width: 100%;
+    background: rgba(30, 41, 59, 0.95);
+    border: 2px solid #475569;
+    padding: 8px 10px;
     border-radius: 12px;
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
     z-index: 5;
-    width: 94%;
-    max-width: 760px;
   }
-  .bar-label { color: #f8fafc; font-size: 0.85rem; font-weight: 700; }
+  .bar-label { color: #cbd5e1; font-size: 0.8rem; font-weight: 700; }
   .turn-badge {
     background: #fbbf24;
     color: #0f172a;
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: 6px;
     font-weight: 900;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
   .controls-hint {
-    margin-top: 16px;
+    margin-top: 14px;
     background: rgba(255,255,255,0.1);
-    padding: 10px 16px;
+    padding: 10px 14px;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: 0.82rem;
+  }
+  @media (max-width: 600px) {
+    .desktop-only { display: none; }
+    button { padding: 8px 14px; font-size: 0.88rem; }
+    button.step-btn { padding: 7px 10px; font-size: 0.82rem; }
   }
 </style>
 </head>
 <body>
 
-<div id="gameContainer">
-  <canvas id="gameCanvas" width="960" height="540"></canvas>
+<div id="appWrapper">
+  <div id="gameContainer">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+  </div>
 
-  <!-- TACTICAL PLANNING BAR -->
+  <!-- TACTICAL PLANNING BAR (Docked cleanly below canvas so it never gets cut off on phones) -->
   <div id="tacticalBar" class="hidden">
-    <span class="turn-badge" id="plannerBadge">🐱 CAT'S SECRET PLAN</span>
-    <span class="bar-label">Step:</span>
+    <span class="turn-badge" id="plannerBadge">🐱 CAT PLAN</span>
     <button class="step-btn" id="stepLeftBtn">← Left</button>
     <button class="step-btn active" id="stepCenterBtn">Center</button>
     <button class="step-btn" id="stepRightBtn">Right →</button>
-    <span class="bar-label">| Drag or W/S & Q/E to Aim |</span>
-    <button class="action-btn" id="lockMoveBtn">🔒 Lock Move</button>
+    <span class="bar-label desktop-only">| Drag on screen or W/S & Q/E to Aim |</span>
+    <button class="action-btn" id="lockMoveBtn">🔒 Lock & Throw</button>
   </div>
+</div>
 
-  <!-- TITLE SCREEN -->
-  <div id="titleScreen" class="overlay">
-    <h1>🐾 Backyard Toss: Tactical Duel 🦴</h1>
-    <p>3 Throws per side! Secretly pick your step position & trajectory before each throw so your opponent can't predict where you'll be. Deal the most total damage across 3 turns to win!</p>
-    <div class="btn-group">
-      <button id="start1PBtn">▶ 1P vs AI Dog</button>
-      <button id="start2PBtn" class="p2-btn">👥 2P Pass & Play</button>
-      <button id="creditsBtn" class="secondary">Credits</button>
-    </div>
-    <div class="controls-hint">
-      <strong>Keyboard:</strong> A/D (Step) • W/S (Angle) • Q/E (Power) • Enter/Space (Lock Move)<br>
-      <strong>Mouse / Touch:</strong> Tap Step Buttons, Drag to Aim, Tap Lock Move
-    </div>
+<!-- TITLE SCREEN -->
+<div id="titleScreen" class="overlay">
+  <h1>🐾 Backyard Toss: Tactical Duel 🦴</h1>
+  <p>3 Throws per side! Secretly pick your step position & drag anywhere on the game screen to aim before each throw. Deal the most total damage across 3 turns to win!</p>
+  <div class="btn-group">
+    <button id="start1PBtn">▶ 1P vs AI Dog</button>
+    <button id="start2PBtn" class="p2-btn">👥 2P Pass & Play</button>
+    <button id="creditsBtn" class="secondary">Credits</button>
   </div>
-
-  <!-- CREDITS SCREEN -->
-  <div id="creditsScreen" class="overlay hidden">
-    <h1>Credits & Attribution</h1>
-    <p><strong>Made with AI: Gemini</strong></p>
-    <p>
-      <strong>Human Design & Direction:</strong> Game concept, notched-ear tuxedo cat protagonist, 3-turn hidden lateral step & aiming rules, damage-based win conditions, and iterative playtest improvements.<br><br>
-      <strong>AI Implementation:</strong> HTML5 Canvas vector rendering, physics trajectory preview, turn state machine, AI opponent logic, particle effects, and Web Audio synthesizer.
-    </p>
-    <button id="backFromCreditsBtn">← Back to Title</button>
+  <div class="controls-hint">
+    <strong>Desktop:</strong> A/D (Step) • W/S (Angle) • Q/E (Power) • Space (Lock)<br>
+    <strong>Phone / Touch:</strong> Tap Step Buttons, Drag Screen to Aim, Tap Lock & Throw
   </div>
+</div>
 
-  <!-- GAME OVER / VICTORY SCREEN -->
-  <div id="gameOverScreen" class="overlay hidden">
-    <h1 id="endTitle">Match Complete!</h1>
-    <p id="endStats">Cat Damage: 0 | Dog Damage: 0</p>
-    <div class="btn-group">
-      <button id="restartBtn">↻ Play Again</button>
-      <button id="homeBtn" class="secondary">Title Screen</button>
-    </div>
+<!-- CREDITS SCREEN -->
+<div id="creditsScreen" class="overlay hidden">
+  <h1>Credits & Attribution</h1>
+  <p><strong>Made with AI: Gemini</strong></p>
+  <p>
+    <strong>Human Design & Direction:</strong> Game concept, notched-ear tuxedo cat protagonist, 3-turn hidden lateral step & aiming rules, damage-based win conditions, and iterative mobile/desktop playtest improvements.<br><br>
+    <strong>AI Implementation:</strong> HTML5 Canvas vector rendering, physics trajectory preview, turn state machine, AI opponent logic, particle effects, and Web Audio synthesizer.
+  </p>
+  <button id="backFromCreditsBtn">← Back to Title</button>
+</div>
+
+<!-- GAME OVER / VICTORY SCREEN -->
+<div id="gameOverScreen" class="overlay hidden">
+  <h1 id="endTitle">Match Complete!</h1>
+  <p id="endStats">Cat Damage: 0 | Dog Damage: 0</p>
+  <div class="btn-group">
+    <button id="restartBtn">↻ Play Again</button>
+    <button id="homeBtn" class="secondary">Title Screen</button>
   </div>
 </div>
 
@@ -159,7 +173,6 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-// UI Elements
 const titleScreen = document.getElementById('titleScreen');
 const creditsScreen = document.getElementById('creditsScreen');
 const gameOverScreen = document.getElementById('gameOverScreen');
@@ -174,16 +187,14 @@ const stepBtns = {
   '1': document.getElementById('stepRightBtn')
 };
 
-// Physics & Match Constants
 const GRAVITY = 0.35;
 const MIN_POWER = 8;
 const MAX_POWER = 22;
 const STEP_OFFSET = 48;
 const MAX_TURNS = 3;
 
-// State Machine
-let gameMode = '1P'; // '1P' or '2P'
-let state = 'TITLE'; // TITLE, PLAN_CAT, PLAN_DOG, REVEAL_THROW, GAMEOVER, CREDITS
+let gameMode = '1P';
+let state = 'TITLE';
 let turn = 1;
 let suddenDeath = false;
 let wind = 0;
@@ -195,28 +206,13 @@ let dogPlanTimer = 0;
 let throwQueue = [];
 let throwDelay = 0;
 
-// Entities
-const cat = {
-  baseX: 140, y: 370,
-  step: 0,
-  angle: 45, power: 15,
-  damageDealt: 0
-};
-
-const dog = {
-  baseX: 820, y: 390,
-  step: 0,
-  angle: 135, power: 15,
-  damageDealt: 0
-};
-
+const cat = { baseX: 140, y: 370, step: 0, angle: 45, power: 15, damageDealt: 0 };
+const dog = { baseX: 820, y: 390, step: 0, angle: 135, power: 15, damageDealt: 0 };
 const bush = { x: 480, y: 415, r: 58 };
 
-// Pointer Drag Aiming
 let isDragging = false;
 let dragStart = { x: 0, y: 0 };
 
-// Web Audio API Sound Effects
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playSound(type) {
   if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -292,24 +288,12 @@ function startMatch(mode) {
 function resetGame() {
   turn = 1;
   suddenDeath = false;
-  cat.step = 0;
-  cat.angle = 45;
-  cat.power = 15;
-  cat.damageDealt = 0;
-
-  dog.step = 0;
-  dog.angle = 135;
-  dog.power = 15;
-  dog.damageDealt = 0;
-
-  projectiles = [];
-  floatingTexts = [];
-  particles = [];
-  throwQueue = [];
+  cat.step = 0; cat.angle = 45; cat.power = 15; cat.damageDealt = 0;
+  dog.step = 0; dog.angle = 135; dog.power = 15; dog.damageDealt = 0;
+  projectiles = []; floatingTexts = []; particles = []; throwQueue = [];
   shakeTimer = 0;
   setWind();
   enterCatPlanning();
-
   titleScreen.classList.add('hidden');
   gameOverScreen.classList.add('hidden');
   creditsScreen.classList.add('hidden');
@@ -317,32 +301,21 @@ function resetGame() {
 
 function enterCatPlanning() {
   state = 'PLAN_CAT';
-  plannerBadge.textContent = "🐱 CAT'S SECRET PLAN";
+  plannerBadge.textContent = "🐱 CAT PLAN";
   plannerBadge.style.background = '#fbbf24';
   plannerBadge.style.color = '#0f172a';
   updateStepButtons();
   tacticalBar.classList.remove('hidden');
 }
 
-function setWind() {
-  wind = (Math.random() * 2 - 1) * 0.085;
-}
-
-function addFloatingText(x, y, text, color) {
-  floatingTexts.push({ x, y, text, color, life: 68 });
-}
+function setWind() { wind = (Math.random() * 2 - 1) * 0.085; }
+function addFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 68 }); }
 
 function spawnHitParticles(x, y, color) {
   for (let i = 0; i < 18; i++) {
     const ang = Math.random() * Math.PI * 2;
     const spd = 2 + Math.random() * 5;
-    particles.push({
-      x, y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd - 1.5,
-      color,
-      life: 24 + Math.random() * 12
-    });
+    particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5, color, life: 24 + Math.random() * 12 });
   }
 }
 
@@ -350,14 +323,12 @@ function lockCurrentMove() {
   if (state === 'PLAN_CAT') {
     playSound('lock');
     if (gameMode === '2P') {
-      // Switch to Player 2 (Dog) Secret Planning
       state = 'PLAN_DOG';
-      plannerBadge.textContent = "🐶 DOG'S SECRET PLAN (P2)";
+      plannerBadge.textContent = "🐶 DOG PLAN (P2)";
       plannerBadge.style.background = '#a855f7';
       plannerBadge.style.color = '#fff';
       updateStepButtons();
     } else {
-      // AI Dog Secret Planning
       tacticalBar.classList.add('hidden');
       state = 'PLAN_DOG';
       dogPlanTimer = 50;
@@ -384,24 +355,10 @@ function startRevealAndThrow() {
 function launchProjectile(owner) {
   if (owner === 'cat') {
     const rad = (cat.angle * Math.PI) / 180;
-    projectiles.push({
-      owner: 'cat',
-      x: getCatX() + 22,
-      y: cat.y - 20,
-      vx: Math.cos(rad) * cat.power,
-      vy: -Math.sin(rad) * cat.power,
-      rot: 0
-    });
+    projectiles.push({ owner: 'cat', x: getCatX() + 22, y: cat.y - 20, vx: Math.cos(rad) * cat.power, vy: -Math.sin(rad) * cat.power, rot: 0 });
   } else {
     const rad = (dog.angle * Math.PI) / 180;
-    projectiles.push({
-      owner: 'dog',
-      x: getDogX() - 22,
-      y: dog.y - 20,
-      vx: Math.cos(rad) * dog.power,
-      vy: -Math.sin(rad) * dog.power,
-      rot: 0
-    });
+    projectiles.push({ owner: 'dog', x: getDogX() - 22, y: dog.y - 20, vx: Math.cos(rad) * dog.power, vy: -Math.sin(rad) * dog.power, rot: 0 });
   }
   playSound('throw');
 }
@@ -434,7 +391,6 @@ function finishTurn() {
   }
 }
 
-// Keyboard Controls
 const keys = {};
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
@@ -442,15 +398,11 @@ window.addEventListener('keydown', (e) => {
     const activeObj = state === 'PLAN_CAT' ? cat : dog;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') setActiveStep(activeObj.step - 1);
     if (e.code === 'ArrowRight' || e.code === 'KeyD') setActiveStep(activeObj.step + 1);
-    if (e.code === 'Enter' || e.code === 'Space') {
-      e.preventDefault();
-      lockCurrentMove();
-    }
+    if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); lockCurrentMove(); }
   }
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-// Mouse / Touch Drag Aiming
 function getCanvasCoords(e) {
   const rect = canvas.getBoundingClientRect();
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -494,38 +446,17 @@ canvas.addEventListener('pointermove', (e) => {
 
 window.addEventListener('pointerup', () => { isDragging = false; });
 
-// Button Wiring
-stepBtns['-1'].onclick = () => {
-  const activeObj = state === 'PLAN_DOG' ? dog : cat;
-  setActiveStep(activeObj.step - 1);
-};
+stepBtns['-1'].onclick = () => { const activeObj = state === 'PLAN_DOG' ? dog : cat; setActiveStep(activeObj.step - 1); };
 stepBtns['0'].onclick = () => setActiveStep(0);
-stepBtns['1'].onclick = () => {
-  const activeObj = state === 'PLAN_DOG' ? dog : cat;
-  setActiveStep(activeObj.step + 1);
-};
+stepBtns['1'].onclick = () => { const activeObj = state === 'PLAN_DOG' ? dog : cat; setActiveStep(activeObj.step + 1); };
 document.getElementById('lockMoveBtn').onclick = lockCurrentMove;
 document.getElementById('start1PBtn').onclick = () => startMatch('1P');
 document.getElementById('start2PBtn').onclick = () => startMatch('2P');
 document.getElementById('restartBtn').onclick = resetGame;
-document.getElementById('creditsBtn').onclick = () => {
-  state = 'CREDITS';
-  titleScreen.classList.add('hidden');
-  creditsScreen.classList.remove('hidden');
-};
-document.getElementById('backFromCreditsBtn').onclick = () => {
-  state = 'TITLE';
-  creditsScreen.classList.add('hidden');
-  titleScreen.classList.remove('hidden');
-};
-document.getElementById('homeBtn').onclick = () => {
-  state = 'TITLE';
-  gameOverScreen.classList.add('hidden');
-  tacticalBar.classList.add('hidden');
-  titleScreen.classList.remove('hidden');
-};
+document.getElementById('creditsBtn').onclick = () => { state = 'CREDITS'; titleScreen.classList.add('hidden'); creditsScreen.classList.remove('hidden'); };
+document.getElementById('backFromCreditsBtn').onclick = () => { state = 'TITLE'; creditsScreen.classList.add('hidden'); titleScreen.classList.remove('hidden'); };
+document.getElementById('homeBtn').onclick = () => { state = 'TITLE'; gameOverScreen.classList.add('hidden'); tacticalBar.classList.add('hidden'); titleScreen.classList.remove('hidden'); };
 
-// Update Loop
 function update() {
   if (shakeTimer > 0) shakeTimer--;
 
@@ -537,10 +468,7 @@ function update() {
 
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i];
-    pt.x += pt.vx;
-    pt.y += pt.vy;
-    pt.vy += 0.2;
-    pt.life--;
+    pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.2; pt.life--;
     if (pt.life <= 0) particles.splice(i, 1);
   }
 
@@ -575,13 +503,8 @@ function update() {
 
     for (let i = projectiles.length - 1; i >= 0; i--) {
       const p = projectiles[i];
-      p.vx += wind;
-      p.vy += GRAVITY;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += 0.15;
+      p.vx += wind; p.vy += GRAVITY; p.x += p.vx; p.y += p.vy; p.rot += 0.15;
 
-      // Bush Collision
       if (Math.hypot(p.x - bush.x, p.y - bush.y) < bush.r) {
         spawnHitParticles(p.x, p.y, '#22c55e');
         addFloatingText(p.x, p.y - 20, 'Blocked by Bush!', '#cbd5e1');
@@ -589,7 +512,6 @@ function update() {
         continue;
       }
 
-      // Hit Dog
       const dxDog = Math.hypot(p.x - getDogX(), p.y - (dog.y - 10));
       if (p.owner === 'cat' && dxDog < 45) {
         const dmg = dxDog < 20 ? 40 : 25;
@@ -602,7 +524,6 @@ function update() {
         continue;
       }
 
-      // Hit Cat
       const dxCat = Math.hypot(p.x - getCatX(), p.y - (cat.y - 10));
       if (p.owner === 'dog' && dxCat < 42) {
         const dmg = dxCat < 18 ? 40 : 25;
@@ -615,29 +536,23 @@ function update() {
         continue;
       }
 
-      // Miss
       if (p.y > 465 || p.x < -50 || p.x > canvas.width + 50) {
         addFloatingText(Math.max(80, Math.min(880, p.x)), 430, 'Miss!', '#f8fafc');
         projectiles.splice(i, 1);
       }
     }
 
-    if (throwQueue.length === 0 && projectiles.length === 0) {
-      finishTurn();
-    }
+    if (throwQueue.length === 0 && projectiles.length === 0) finishTurn();
   }
 }
 
-// Drawing Functions
 function drawBackground() {
   ctx.fillStyle = '#7dd3fc';
   ctx.fillRect(0, 0, canvas.width, 450);
 
-  // Sun
   ctx.fillStyle = '#fde047';
   ctx.beginPath(); ctx.arc(840, 80, 40, 0, Math.PI * 2); ctx.fill();
 
-  // Wooden Backyard Fence
   ctx.fillStyle = '#b45309';
   for (let x = 0; x < canvas.width; x += 48) {
     ctx.fillRect(x + 2, 270, 44, 180);
@@ -649,17 +564,14 @@ function drawBackground() {
   ctx.fillRect(0, 310, canvas.width, 16);
   ctx.fillRect(0, 400, canvas.width, 16);
 
-  // Grass
   ctx.fillStyle = '#22c55e';
   ctx.fillRect(0, 450, canvas.width, 90);
   ctx.fillStyle = '#16a34a';
   ctx.fillRect(0, 450, canvas.width, 10);
 
-  // Wooden Platform for Cat's 3 Positions
   ctx.fillStyle = '#78350f';
   ctx.fillRect(55, 405, 175, 50);
 
-  // Central Bush Obstacle
   ctx.fillStyle = '#15803d';
   ctx.beginPath();
   ctx.arc(bush.x - 25, bush.y + 10, 42, 0, Math.PI * 2);
@@ -671,139 +583,93 @@ function drawBackground() {
 function drawNotchedEarCat(x, y) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-20, 15); ctx.quadraticCurveTo(-50, -10, -35, -35); ctx.stroke();
 
-  // Tail
-  ctx.strokeStyle = '#111827';
-  ctx.lineWidth = 8;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-20, 15);
-  ctx.quadraticCurveTo(-50, -10, -35, -35);
-  ctx.stroke();
-
-  // Tuxedo Body
   ctx.fillStyle = '#111827';
   ctx.beginPath(); ctx.ellipse(0, 8, 24, 30, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.ellipse(6, 10, 12, 20, 0.2, 0, Math.PI * 2); ctx.fill();
 
-  // Head
   ctx.fillStyle = '#111827';
   ctx.beginPath(); ctx.arc(2, -26, 22, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.ellipse(8, -20, 12, 9, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Right Ear
   ctx.fillStyle = '#111827';
-  ctx.beginPath();
-  ctx.moveTo(8, -42); ctx.lineTo(18, -60); ctx.lineTo(22, -38);
-  ctx.fill();
+  ctx.beginPath(); ctx.moveTo(8, -42); ctx.lineTo(18, -60); ctx.lineTo(22, -38); ctx.fill();
 
-  // Left Ear with V-Notch
   ctx.beginPath();
-  ctx.moveTo(-16, -38);
-  ctx.lineTo(-12, -60);
-  ctx.lineTo(-6, -52);
-  ctx.lineTo(-8, -47);
-  ctx.lineTo(-3, -49);
-  ctx.lineTo(0, -42);
-  ctx.fill();
+  ctx.moveTo(-16, -38); ctx.lineTo(-12, -60); ctx.lineTo(-6, -52);
+  ctx.lineTo(-8, -47); ctx.lineTo(-3, -49); ctx.lineTo(0, -42); ctx.fill();
 
-  // Eyes & Nose
   ctx.fillStyle = '#fde047';
   ctx.beginPath(); ctx.arc(10, -28, 4, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#000';
   ctx.beginPath(); ctx.arc(11, -28, 2, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#f472b6';
   ctx.beginPath(); ctx.arc(16, -22, 3, 0, Math.PI * 2); ctx.fill();
-
   ctx.restore();
 }
 
 function drawDog(x, y) {
   ctx.save();
   ctx.translate(x, y);
-
   ctx.fillStyle = '#d97706';
   ctx.beginPath(); ctx.ellipse(0, 12, 28, 34, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(-5, -26, 24, 0, Math.PI * 2); ctx.fill();
 
-  // Floppy Ear
   ctx.fillStyle = '#78350f';
   ctx.beginPath(); ctx.ellipse(10, -20, 9, 18, -0.3, 0, Math.PI * 2); ctx.fill();
 
-  // Snout & Nose
   ctx.fillStyle = '#fef3c7';
   ctx.beginPath(); ctx.ellipse(-20, -20, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#111827';
   ctx.beginPath(); ctx.arc(-29, -23, 4.5, 0, Math.PI * 2); ctx.fill();
 
-  // Eye
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.arc(-13, -30, 4.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#000';
   ctx.beginPath(); ctx.arc(-14, -30, 2.2, 0, Math.PI * 2); ctx.fill();
-
   ctx.restore();
 }
 
 function drawHiddenCurtain(x, y, label) {
   ctx.save();
   ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(x - 85, y - 80, 170, 145, 14);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = 'bold 26px sans-serif';
-  ctx.textAlign = 'center';
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(x - 85, y - 80, 170, 145, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('❓ HIDDEN', x, y - 15);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = 'bold 13px sans-serif';
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
   ctx.fillText(label, x, y + 15);
   ctx.restore();
 }
 
-// Iteration Cycle 1 Improvement: Physics-Based Dotted Trajectory Arc
 function drawTrajectoryArc(startX, startY, angleDeg, power, color) {
   const rad = (angleDeg * Math.PI) / 180;
-  let px = startX;
-  let py = startY;
-  let vx = Math.cos(rad) * power;
-  let vy = -Math.sin(rad) * power;
-
+  let px = startX, py = startY;
+  let vx = Math.cos(rad) * power, vy = -Math.sin(rad) * power;
   ctx.save();
   for (let step = 0; step < 18; step++) {
-    vx += wind;
-    vy += GRAVITY;
-    px += vx;
-    py += vy;
+    vx += wind; vy += GRAVITY; px += vx; py += vy;
     ctx.fillStyle = color;
     ctx.globalAlpha = 1 - step / 20;
-    ctx.beginPath();
-    ctx.arc(px, py, 4.5 - step * 0.12, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, 4.5 - step * 0.12, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
 
 function drawAimGuide() {
   if (state === 'PLAN_CAT') {
-    const cx = getCatX() + 22;
-    const cy = cat.y - 20;
+    const cx = getCatX() + 22, cy = cat.y - 20;
     drawTrajectoryArc(cx, cy, cat.angle, cat.power, '#fbbf24');
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
     ctx.fillText(`Angle: ${Math.round(cat.angle)}° | Power: ${Math.round(((cat.power - MIN_POWER)/(MAX_POWER - MIN_POWER))*100)}%`, cx - 35, cy - 60);
   } else if (state === 'PLAN_DOG' && gameMode === '2P') {
-    const dx = getDogX() - 22;
-    const dy = dog.y - 20;
+    const dx = getDogX() - 22, dy = dog.y - 20;
     drawTrajectoryArc(dx, dy, dog.angle, dog.power, '#c084fc');
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
     ctx.fillText(`Angle: ${Math.round(180 - dog.angle)}° | Power: ${Math.round(((dog.power - MIN_POWER)/(MAX_POWER - MIN_POWER))*100)}%`, dx - 95, dy - 60);
   }
 }
@@ -811,8 +677,7 @@ function drawAimGuide() {
 function drawProjectiles() {
   for (const p of projectiles) {
     ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rot);
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot);
     if (p.owner === 'cat') {
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath(); ctx.ellipse(0, 0, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
@@ -832,46 +697,33 @@ function drawProjectiles() {
 function drawParticles() {
   for (const pt of particles) {
     ctx.fillStyle = pt.color;
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
   }
 }
 
 function drawHUD() {
-  // Cat Damage Scoreboard
   ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
   ctx.fillRect(20, 16, 225, 44);
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 16px sans-serif';
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 16px sans-serif';
   ctx.fillText(`🐱 CAT DAMAGE: ${cat.damageDealt}`, 34, 44);
 
-  // Dog Damage Scoreboard
   ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
   ctx.fillRect(canvas.width - 245, 16, 225, 44);
   ctx.fillStyle = '#f87171';
   ctx.fillText(`🐶 DOG DAMAGE: ${dog.damageDealt}`, canvas.width - 230, 44);
 
-  // Center Turn & Wind Panel
   ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
   ctx.fillRect(canvas.width / 2 - 115, 16, 230, 52);
-  ctx.fillStyle = '#fbbf24';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 16px sans-serif';
-  const turnLabel = suddenDeath ? 'SUDDEN DEATH' : `THROW ${turn} OF ${MAX_TURNS}`;
-  ctx.fillText(turnLabel, canvas.width / 2, 37);
+  ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center'; ctx.font = 'bold 16px sans-serif';
+  ctx.fillText(suddenDeath ? 'SUDDEN DEATH' : `THROW ${turn} OF ${MAX_TURNS}`, canvas.width / 2, 37);
 
   const windStr = Math.abs(wind) < 0.01 ? 'WIND: CALM' : (wind > 0 ? `WIND: → ${Math.round(wind*100)}` : `WIND: ← ${Math.round(Math.abs(wind)*100)}`);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = '13px sans-serif';
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '13px sans-serif';
   ctx.fillText(windStr, canvas.width / 2, 58);
   ctx.textAlign = 'left';
 
-  // Floating Texts
   for (const ft of floatingTexts) {
-    ctx.fillStyle = ft.color;
-    ctx.font = 'bold 20px sans-serif';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = ft.color; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(ft.text, ft.x, ft.y);
     ctx.textAlign = 'left';
   }
@@ -880,11 +732,7 @@ function drawHUD() {
 function loop() {
   update();
   ctx.save();
-  if (shakeTimer > 0) {
-    const sx = (Math.random() - 0.5) * 10;
-    const sy = (Math.random() - 0.5) * 10;
-    ctx.translate(sx, sy);
-  }
+  if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawBackground();
@@ -892,18 +740,12 @@ function loop() {
   if (state === 'PLAN_DOG') {
     drawNotchedEarCat(cat.baseX, cat.y);
     drawHiddenCurtain(cat.baseX, cat.y - 10, 'Cat Move Locked');
-    if (gameMode === '2P') {
-      drawDog(getDogX(), dog.y);
-    } else {
-      drawHiddenCurtain(dog.baseX, dog.y - 10, 'Dog Secretly Aiming...');
-    }
+    if (gameMode === '2P') drawDog(getDogX(), dog.y);
+    else drawHiddenCurtain(dog.baseX, dog.y - 10, 'Dog Secretly Aiming...');
   } else {
     drawNotchedEarCat(getCatX(), cat.y);
-    if (state === 'PLAN_CAT') {
-      drawHiddenCurtain(dog.baseX, dog.y - 10, 'Dog Move Hidden');
-    } else {
-      drawDog(getDogX(), dog.y);
-    }
+    if (state === 'PLAN_CAT') drawHiddenCurtain(dog.baseX, dog.y - 10, 'Dog Move Hidden');
+    else drawDog(getDogX(), dog.y);
   }
 
   drawAimGuide();
